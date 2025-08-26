@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Tâm sự cùng t</title>
+<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(-45deg, #f9c5d1, #fbc2eb, #a1c4fd, #c2e9fb);
+    background-size: 400% 400%;
+    animation: gradientBG 15s ease infinite;
+    overflow: hidden;
+    font-family: "Segoe UI", sans-serif;
+    text-align: center;
+    cursor: pointer;
+  }
+
+  @keyframes gradientBG {
+    0% {background-position:0% 50%;}
+    50% {background-position:100% 50%;}
+    100% {background-position:0% 50%;}
+  }
+
+  .particle {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    background: white;
+    border-radius: 50%;
+    opacity: 0.8;
+    animation: floatUp linear infinite;
+  }
+
+  @keyframes floatUp {
+    0% { transform: translateY(0) translateX(0) scale(1); opacity: 0; }
+    25% { transform: translateY(-20px) translateX(10px) scale(1.1); opacity: 0.7; background: #ffb6c1; }
+    50% { transform: translateY(-40px) translateX(-10px) scale(1.2); opacity: 0.5; background: #ffc0cb; }
+    75% { transform: translateY(-20px) translateX(10px) scale(1.1); opacity: 0.7; background: #ffb6c1; }
+    100% { transform: translateY(0) translateX(0) scale(1); opacity: 0; background: #fff; }
+  }
+
+  #text {
+    font-size: 1.5rem;
+    max-width: 600px;
+    background: rgba(255,255,255,0.9);
+    padding: 20px;
+    border-radius: 20px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.2);
+    transition: all 0.3s ease;
+    white-space: pre-line;
+    animation: bounceText 0.5s ease;
+  }
+
+  @keyframes bounceText {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+  }
+
+  .choices {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin-top: 20px;
+  }
+
+  .choice {
+    padding: 10px 25px;
+    font-size: 1.3rem;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    background: white;
+    color: #d63384;
+    transition: all 0.3s;
+  }
+
+  .choice:hover {
+    transform: scale(1.1);
+    background: #ffe6f0;
+  }
+
+  /* mèo nhảy */
+  #cat {
+    font-size: 3rem;
+    display: inline-block;
+    margin-top: 20px;
+    animation: jump 0.5s infinite alternate;
+  }
+
+  @keyframes jump {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(-20px); }
+  }
+
+</style>
+</head>
+<body>
+<div id="text">...</div>
+
+<script>
+  const messages = [
+    "Có chuyện gì à?.. m có chuyện gì sao?",
+    "Có chuyện buồn hả... kh sao đâu, có t đây mà.",
+    "Nếu khó nói, cứ thử kể t nghe... biết đâu nhẹ lòng hơn đó.",
+    "Đừng cứ tỏ ra mạnh mẽ nữa nhé.\nT thấy nhiều mặt của m rồi... mệt mỏi thì cứ dựa vào t nhé.",
+    "Đôi khi buồn cũng được, miễn là đừng giữ mãi trong lòng.\nTừ từ mở lời thôi... t luôn ở đây để lắng nghe m.",
+    "M có thể im lặng, có thể khóc, có thể yếu đuối... tất cả đều ổn.",
+    "Đừng buồn nữa nha... có chuyện gì thì cứ tìm t, đừng giữ một mình."
+  ];
+
+  let index = 0;
+  const textDiv = document.getElementById("text");
+
+  textDiv.textContent = messages[index];
+  document.body.addEventListener("click", nextMessage);
+
+  function nextMessage() {
+    index++;
+    if(index < messages.length){
+      textDiv.textContent = messages[index];
+      textDiv.style.animation = 'bounceText 0.5s ease';
+      setTimeout(()=>textDiv.style.animation='',500);
+    } else {
+      showEnding();
+      document.body.removeEventListener("click", nextMessage);
+    }
+  }
+
+  function showEnding(){
+    textDiv.innerHTML = `
+      <div class="message" id="msg">M đừng giấu chuyện rồi buồn một mình nữa nhen🥹?</div>
+      <div class="choices">
+        <button class="choice" id="yes">Có 💖</button>
+        <button class="choice" id="no">Không 🥹</button>
+      </div>
+    `;
+
+    const messagesEnd = [
+      "Ơ kìa... 🥹",
+      "Đừng chọn vậy mà...",
+      "Thử nghĩ lại xem... 🫣",
+      "Làm ơn mà... 🥺👉👈"
+    ];
+    let msgIndex = 0;
+    const yesBtn = document.getElementById("yes");
+    const noBtn = document.getElementById("no");
+    const msg = document.getElementById("msg");
+
+    noBtn.addEventListener("click", ()=>{
+      if(msgIndex < messagesEnd.length){
+        msg.textContent = messagesEnd[msgIndex];
+        msgIndex++;
+        yesBtn.style.fontSize = `${1.3 + msgIndex*0.5}rem`;
+        yesBtn.style.padding = `${10+msgIndex*3}px ${25+msgIndex*6}px`;
+      } else {
+        msg.textContent = "Hết chọn rồi nha, chỉ còn CÓ thoaii";
+        noBtn.style.display="none";
+      }
+    });
+
+    yesBtn.addEventListener("click", ()=>{
+      // confetti trái tim
+      for(let i=0;i<50;i++){
+        let heart = document.createElement("div");
+        heart.textContent = "💖";
+        heart.style.position="absolute";
+        heart.style.left=Math.random()*100+"vw";
+        heart.style.top="100vh";
+        heart.style.fontSize=20+Math.random()*30+"px";
+        heart.style.transition="all 2s linear";
+        document.body.appendChild(heart);
+        setTimeout(()=>{
+          heart.style.top=Math.random()*50+"vh";
+          heart.style.left=Math.random()*100+"vw";
+          heart.style.opacity=0;
+        },10);
+        setTimeout(()=>heart.remove(),2000);
+      }
+
+      // mèo nhảy + bái bai
+      const cat = document.createElement("div");
+      cat.id = "cat";
+      cat.textContent = "🐱";
+      textDiv.appendChild(cat);
+
+      setTimeout(()=>{
+        const bye = document.createElement("div");
+        bye.style.marginTop="15px";
+        bye.style.fontSize="1.5rem";
+        bye.textContent="Bái bai m nhéee💝👋";
+        textDiv.appendChild(bye);
+      },2000);
+    });
+  }
+
+  for(let i=0;i<30;i++){
+    let particle = document.createElement("div");
+    particle.className="particle";
+    particle.style.left=Math.random()*100+"vw";
+    particle.style.top=Math.random()*100+"vh";
+    particle.style.animationDuration=3+Math.random()*2+"s";
+    document.body.appendChild(particle);
+  }
+</script>
+</body>
+</html>
